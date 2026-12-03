@@ -35,6 +35,7 @@ def get_id(length = 6, seq_number = None, step = 1, prefix = None, postfix = Non
 
 def get_first_name(gender = None):
 	firstNameFile = csv.reader(open(full_path('data.csv'), 'r'))
+	next(firstNameFile, None)
 	filteredData = []
 	if gender == None:
 		for data in firstNameFile:
@@ -57,6 +58,7 @@ def get_first_name(gender = None):
 
 def get_last_name():
 	lastNameFile = csv.reader(open(full_path('data.csv'), 'r'))
+	next(lastNameFile, None)
 	filteredData = []
 	for data in lastNameFile:
 		if data[1] != '':
@@ -72,23 +74,9 @@ def get_gender(first_name):
 			break
 	return gender
 
-def get_country(first_name = None):
-	countryFile = csv.reader(open(full_path('data.csv'), 'r'))
-	country = ""
-	if first_name != None:
-		for data in countryFile:
-			if data[0] != '' and data[0] == first_name:
-				country = data[3]
-				break
-		if country == "":
-			print("Specified user data is not available. Tip: Generate random country.")
-	else:
-		filteredData = []
-		for data in countryFile:
-			if data[12] != '':
-				filteredData.append(data[12])
-		country = choice(filteredData)
-	return country
+
+def get_country(first_name=None):
+	return "India"
 
 def get_full_name(gender = None):
 	return get_first_name(gender) + " " + get_last_name()
@@ -260,25 +248,29 @@ def get_birthdate(startAge = None, endAge = None, _format = "%d %b, %Y"):
 def get_address():
 	full_addr = []
 	addrParam = ['street', 'landmark', 'area', 'city', 'state', 'country', 'pincode']
-	for i in range(5,12):
-		addrFile = csv.reader(open(full_path('data.csv'), 'r'))
+
+	with open(full_path('data.csv'), 'r', encoding='utf-8-sig', newline='') as file:
+		reader = csv.reader(file)
+		next(reader, None)
+		rows = list(reader)
+
+	for i in range(4, 10):
 		allAddrs = []
-		for addr in addrFile:
-			try:
-				if addr[i] != '':
-					allAddrs.append(addr[i])
-			except:
-				pass
+		for row in rows:
+			if row[i] != '':
+				allAddrs.append(row[i])
 		full_addr.append(choice(allAddrs))
-	full_addr = dict(zip(addrParam, full_addr))
-	return full_addr
+
+	full_addr.insert(5, 'India')
+	return dict(zip(addrParam, full_addr))
 
 def get_hobbies():
 	hobbiesFile = csv.reader(open(full_path('data.csv'), 'r'))
+	next(hobbiesFile, None)
 	allHobbies = []
 	for data in hobbiesFile:
 		if data[4] != '':
-			allHobbies.append(data[4])
+			allHobbies.append(data[3])
 	hobbies = []
 	for _ in range (1, randint(2,6)):
 		hobbies.append(choice(allHobbies))
